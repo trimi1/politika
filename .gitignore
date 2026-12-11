@@ -1,0 +1,9 @@
+﻿@
+.angular/
+dist/
+node_modules/
+*.user
+.vs/
+obj/
+bin/
+@
