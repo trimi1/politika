@@ -1,39 +1,23 @@
-<main class="page-shell">
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Politika, accueil">
-      <span class="brand-initial">P</span><span>olitika</span>
-    </a>
-    <div class="topbar-caption">L’atlas des dirigeants</div>
-    <div class="topbar-status"><span class="status-dot"></span> Explorer le monde</div>
-  </header>
+<main class="workspace" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <app-country-sidebar
+    [countries]="countries"
+    [mapReady]="mapReady()"
+    [collapsed]="sidebarCollapsed()"
+    [selectedCountry]="selectedCountry()"
+    [selectedCapital]="selectedCapital()"
+    [selectedLeaders]="selectedLeaders()"
+    [leadersLoading]="leadersLoading()"
+    [leadersError]="leadersError()"
+    (countryRequested)="chooseCountry($event)"
+    (collapseRequested)="toggleSidebar()"
+  />
 
-  <section class="map-section" aria-label="Carte interactive des pays du monde">
-    <div class="map-heading">
-      <div>
-        <p class="eyebrow">POLITIQUE INTERNATIONALE</p>
-        <h1>Le monde, pays par pays.</h1>
-        <p class="intro">Sélectionnez un pays pour découvrir sa capitale et ses dirigeants.</p>
-      </div>
-      <div class="selection-indicator" aria-live="polite">
-        @if (selectedCountry(); as country) {
-          <span class="selection-label">Pays sélectionné</span>
-          <strong>{{ country }}</strong>
-          @if (selectedCapital(); as capital) {
-            <span class="selection-capital">Capitale : {{ capital }}</span>
-          }
-        } @else {
-          <span class="selection-label">Sélection</span>
-          <span class="selection-hint">Aucun pays sélectionné</span>
-        }
-      </div>
-    </div>
-
-    <div #mapCanvas class="map-canvas" role="application" aria-label="Carte du monde. Cliquez sur un pays pour afficher sa capitale."></div>
-
-    <footer class="map-footer">
-      <span>Carte simplifiée · Frontières et noms : <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span>
-      <span>Cliquez sur un pays pour afficher sa capitale.</span>
-    </footer>
+  <section class="map-stage" aria-label="Carte interactive des pays du monde">
+    <div #mapCanvas class="map-canvas" role="application" aria-label="Carte du monde. Cliquez sur un pays pour afficher sa capitale et ses dirigeants."></div>
+    @if (sidebarCollapsed()) {
+      <button class="map-sidebar-toggle" type="button" aria-label="Afficher le panneau latéral" title="Afficher le panneau" (click)="toggleSidebar()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" /></svg>
+      </button>
+    }
   </section>
 </main>
-
