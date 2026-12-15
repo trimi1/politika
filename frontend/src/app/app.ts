@@ -1,5 +1,8 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import type { Map as MapLibreMap, Popup as MapLibrePopup } from 'maplibre-gl';
+import { firstValueFrom } from 'rxjs';
+import { CountryLeadersService } from './services/country-leaders.service';
+import type { CountryLeadersResponse, PoliticalLeader } from './services/country-leaders.service';
 
 interface CountryProperties {
   ADM0_A3?: string;
@@ -19,9 +22,11 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly selectedCountry = signal<string | null>(null);
   protected readonly selectedCapital = signal<string | null>(null);
 
+  private readonly countryLeadersService = inject(CountryLeadersService);
   private map: MapLibreMap | null = null;
   private popup: MapLibrePopup | null = null;
   private selectedFeatureId: string | number | null = null;
+  private leadersRequestVersion = 0;
 
   async ngAfterViewInit(): Promise<void> {
     const capitalsPromise: Promise<Record<string, string>> = fetch('/data/capitals.json')
@@ -141,20 +146,32 @@ export class App implements AfterViewInit, OnDestroy {
       title.className = 'politika-popup-country';
       title.textContent = countryName;
 
-      const label = document.createElement('span');
-      label.className = 'politika-popup-label';
-      label.textContent = 'CAPITALE';
+      const capitalLabel = document.createElement('span');
+      capitalLabel.className = 'politika-popup-label';
+      capitalLabel.textContent = 'CAPITALE';
 
-      const value = document.createElement('strong');
-      value.className = 'politika-popup-capital';
-      value.textContent = capital ?? 'Information indisponible';
+      const capitalValue = document.createElement('strong');
+      capitalValue.className = 'politika-popup-capital';
+      capitalValue.textContent = capital ?? 'Information indisponible';
 
-      popupContent.append(title, label, value);
+      const leadersContent = document.createElement('div');
+      leadersContent.className = 'politika-leaders';
+      leadersContent.textContent = 'Chargement des dirigeants…';
+
+      popupContent.append(title, capitalLabel, capitalValue, leadersContent);
       this.popup?.remove();
-      this.popup = new Popup({ closeButton: true, closeOnClick: false, offset: 14, maxWidth: '280px' })
+      this.popup = new Popup({ closeButton: true, closeOnClick: false, offset: 14, maxWidth: '320px' })
         .setLngLat(event.lngLat)
         .setDOMContent(popupContent)
         .addTo(map);
+
+      const requestVersion = ++this.leadersRequestVersion;
+      const countryCode = properties?.ADM0_A3;
+      if (countryCode && /^[A-Z]{3}$/.test(countryCode)) {
+        void this.loadLeaders(countryCode, leadersContent, requestVersion);
+      } else {
+        leadersContent.textContent = 'Informations sur les dirigeants indisponibles.';
+      }
     });
 
     map.on('click', (event) => {
@@ -171,7 +188,75 @@ export class App implements AfterViewInit, OnDestroy {
     });
   }
 
+  private async loadLeaders(
+    countryCode: string,
+    container: HTMLDivElement,
+    requestVersion: number,
+  ): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.countryLeadersService.getLeaders(countryCode));
+      if (requestVersion !== this.leadersRequestVersion) return;
+      this.renderLeaders(container, response);
+    } catch {
+      if (requestVersion === this.leadersRequestVersion) {
+        container.textContent = 'Données des dirigeants temporairement indisponibles.';
+      }
+    }
+  }
+
+  private renderLeaders(container: HTMLDivElement, response: CountryLeadersResponse): void {
+    container.replaceChildren();
+    this.appendLeaderGroup(container, 'CHEF DE L’ÉTAT', response.headsOfState);
+    this.appendLeaderGroup(container, 'CHEF DU GOUVERNEMENT', response.headsOfGovernment);
+
+    const source = document.createElement('a');
+    source.className = 'politika-data-source';
+    source.href = 'https://www.wikidata.org/';
+    source.target = '_blank';
+    source.rel = 'noopener';
+    source.textContent = `Source : ${response.source}`;
+    container.append(source);
+  }
+
+  private appendLeaderGroup(
+    container: HTMLDivElement,
+    role: string,
+    leaders: PoliticalLeader[],
+  ): void {
+    const group = document.createElement('section');
+    group.className = 'politika-leader-group';
+
+    const heading = document.createElement('span');
+    heading.className = 'politika-popup-label';
+    heading.textContent = role;
+    group.append(heading);
+
+    if (!leaders?.length) {
+      const unavailable = document.createElement('span');
+      unavailable.className = 'politika-leader-unavailable';
+      unavailable.textContent = 'Information indisponible';
+      group.append(unavailable);
+    } else {
+      for (const leader of leaders) {
+        const name = document.createElement('strong');
+        name.className = 'politika-leader-name';
+        name.textContent = leader.name;
+        group.append(name);
+
+        const party = document.createElement('span');
+        party.className = 'politika-leader-party';
+        party.textContent = leader.politicalParties.length
+          ? `Affiliation(s) indiquée(s) : ${leader.politicalParties.join(' · ')}`
+          : 'Parti non renseigné';
+        group.append(party);
+      }
+    }
+
+    container.append(group);
+  }
+
   private clearSelection(): void {
+    this.leadersRequestVersion++;
     if (this.map && this.selectedFeatureId !== null) {
       this.map.setFeatureState(
         { source: 'countries', id: this.selectedFeatureId },
@@ -187,9 +272,8 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.leadersRequestVersion++;
     this.popup?.remove();
     this.map?.remove();
   }
 }
-
-
