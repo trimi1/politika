@@ -6,6 +6,8 @@ Click a country on the map or search by name to view its capital, legislature, e
 
 > **Status:** Working MVP under active development.
 
+![Politika demo](docs/demo.gif)
+
 ## Stack
 
 - **Frontend:** Angular, TypeScript, MapLibre GL JS
