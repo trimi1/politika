@@ -76,12 +76,12 @@ export class CountrySidebarComponent implements OnChanges {
     const query = this.normalize(queryText);
 
     if (!queryText) {
-      this.searchError.set('Saisissez le nom d’un pays à rechercher.');
+      this.searchError.set('Enter a country name to search.');
       this.closeSuggestions();
       return;
     }
     if (query.length < 2) {
-      this.searchError.set('Saisissez au moins deux lettres pour rechercher un pays.');
+      this.searchError.set('Enter at least two letters to search for a country.');
       this.closeSuggestions();
       return;
     }
@@ -94,9 +94,9 @@ export class CountrySidebarComponent implements OnChanges {
       this.chooseCountry(matches[0]);
     } else if (matches.length > 1) {
       this.searchSuggestions.set(matches.slice(0, 8));
-      this.searchError.set('Plusieurs pays correspondent. Choisissez une proposition dans la liste.');
+      this.searchError.set('Several countries match. Choose one from the suggestions.');
     } else {
-      this.searchError.set(`Aucun pays trouvé pour « ${queryText} ». Vérifiez l’orthographe.`);
+      this.searchError.set(`No country found for “${queryText}”. Check the spelling.`);
       this.closeSuggestions();
     }
   }
@@ -127,7 +127,7 @@ export class CountrySidebarComponent implements OnChanges {
     this.searchSuggestions.set(suggestions);
     this.activeSuggestionIndex.set(-1);
     if (suggestions.length === 0) {
-      this.searchError.set('Aucun pays ne correspond. Vérifiez l’orthographe ou essayez un autre nom.');
+      this.searchError.set('No country matches. Check the spelling or try another name.');
     }
   }
 

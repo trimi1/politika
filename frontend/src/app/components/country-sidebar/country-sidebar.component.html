@@ -1,30 +1,30 @@
-<aside class="sidebar" aria-label="Panneau d’exploration Politika" [attr.aria-hidden]="collapsed ? 'true' : null" [attr.inert]="collapsed ? '' : null">
+<aside class="sidebar" aria-label="Politika exploration panel" [attr.aria-hidden]="collapsed ? 'true' : null" [attr.inert]="collapsed ? '' : null">
   <header class="sidebar-header">
-    <a class="brand" href="/" aria-label="Politika, accueil">
+    <a class="brand" href="/" aria-label="Politika home">
       <span class="brand-initial">P</span><span>olitika</span>
     </a>
-    <button class="icon-button collapse-button" type="button" aria-label="Replier le panneau latéral" title="Replier le panneau" (click)="collapseRequested.emit()">
+    <button class="icon-button collapse-button" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" (click)="collapseRequested.emit()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
     </button>
   </header>
 
   <div class="sidebar-content">
     <section class="intro-block">
-      <p class="eyebrow">POLITIQUE INTERNATIONALE</p>
-      <h1>Le monde,<br />pays par pays.</h1>
-      <p class="intro">Explorez les dirigeants et les gouvernements du monde.</p>
+      <p class="eyebrow">INTERNATIONAL POLITICS</p>
+      <h1>The world,<br />country by country.</h1>
+      <p class="intro">Explore leaders and governments around the world.</p>
     </section>
 
     <section class="search-section" aria-labelledby="search-title">
-      <h2 id="search-title">Trouver un pays</h2>
+      <h2 id="search-title">Find a country</h2>
       <form class="search-form" (submit)="submitSearch($event)" autocomplete="off">
-        <label class="visually-hidden" for="country-search">Nom du pays</label>
+        <label class="visually-hidden" for="country-search">Country name</label>
         <div class="search-input-wrap">
           <input
             id="country-search"
             type="search"
             [disabled]="!mapReady"
-            placeholder="Ex. Belgique, Japon…"
+            placeholder="e.g. Belgium, Japan…"
             [value]="searchText()"
             [attr.aria-invalid]="searchError() ? 'true' : null"
             [attr.aria-expanded]="searchSuggestions().length > 0"
@@ -36,13 +36,13 @@
             (focus)="handleSearchFocus()"
             (focusout)="handleSearchFocusOut($event)"
           />
-          <button class="search-submit" type="submit" [disabled]="!mapReady" aria-label="Rechercher un pays" title="Rechercher">
+          <button class="search-submit" type="submit" [disabled]="!mapReady" aria-label="Search for a country" title="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" /><path d="m16 16 4.3 4.3" /></svg>
           </button>
         </div>
 
         @if (searchSuggestions().length > 0) {
-          <ul id="country-suggestions" class="search-suggestions" role="listbox" aria-label="Pays correspondants">
+          <ul id="country-suggestions" class="search-suggestions" role="listbox" aria-label="Matching countries">
             @for (country of searchSuggestions(); track country.code; let index = $index) {
               <li role="none">
                 <button
@@ -63,13 +63,13 @@
         @if (searchError(); as error) {
           <p class="search-message error-message" role="alert">{{ error }}</p>
         } @else if (searchText().trim().length === 1) {
-          <p class="search-message">Saisissez au moins deux lettres.</p>
+          <p class="search-message">Enter at least two letters.</p>
         }
       </form>
       @if (mapReady) {
-        <p class="search-help">Choisissez une suggestion ou validez avec Entrée.</p>
+        <p class="search-help">Choose a suggestion or press Enter.</p>
       } @else {
-        <p class="search-help">Chargement de la carte…</p>
+        <p class="search-help">Loading map…</p>
       }
     </section>
 
@@ -78,49 +78,49 @@
         <span class="section-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M19 10.2c0 5.2-7 10.3-7 10.3S5 15.4 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></svg>
         </span>
-        <h2 id="selection-title">Pays sélectionné</h2>
+        <h2 id="selection-title">Selected country</h2>
       </div>
 
       @if (selectedCountry; as country) {
         <div class="selected-details">
           <h3>{{ country }}</h3>
-          <p class="capital-line"><span>Capitale</span><strong>{{ selectedCapital || 'Information indisponible' }}</strong></p>
+          <p class="capital-line"><span>Capital</span><strong>{{ selectedCapital || 'Information unavailable' }}</strong></p>
           @if (leadersLoading) {
-            <p class="leaders-status">Chargement des dirigeants…</p>
+            <p class="leaders-status">Loading leaders…</p>
           } @else if (leadersError; as error) {
             <p class="leaders-status error-message">{{ error }}</p>
           } @else if (selectedLeaders; as profile) {
             <div class="sidebar-leaders">
               <div class="sidebar-leader-group">
-                <span class="detail-label">Chef de l’État</span>
+                <span class="detail-label">Head of state</span>
                 @if (profile.headsOfState.length > 0) {
                   @for (leader of profile.headsOfState; track leader.name) {
                     <strong>{{ leader.name }}</strong>
                     @if (leader.politicalParties.length > 0) { <span class="party-line">{{ leader.politicalParties.join(' · ') }}</span> }
                   }
-                } @else { <span class="unavailable">Information indisponible</span> }
+                } @else { <span class="unavailable">Information unavailable</span> }
               </div>
               <div class="sidebar-leader-group">
-                <span class="detail-label">Chef du gouvernement</span>
+                <span class="detail-label">Head of government</span>
                 @if (profile.headsOfGovernment.length > 0) {
                   @for (leader of profile.headsOfGovernment; track leader.name) {
                     <strong>{{ leader.name }}</strong>
                     @if (leader.politicalParties.length > 0) { <span class="party-line">{{ leader.politicalParties.join(' · ') }}</span> }
                   }
-                } @else { <span class="unavailable">Information indisponible</span> }
+                } @else { <span class="unavailable">Information unavailable</span> }
               </div>
-              <a class="sidebar-source" href="https://www.wikidata.org/" target="_blank" rel="noopener">Source : Wikidata</a>
+              <a class="sidebar-source" href="https://www.wikidata.org/" target="_blank" rel="noopener">Source: Wikidata</a>
             </div>
           }
         </div>
       } @else {
-        <p class="empty-selection">Cliquez sur un pays ou recherchez son nom pour afficher sa fiche ici.</p>
+        <p class="empty-selection">Click a country or search for it to view its profile here.</p>
       }
     </section>
   </div>
 
   <footer class="sidebar-footer">
-    <span class="data-note">Frontières et noms : <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span>
-    <span class="sidebar-version">Politika · Atlas des dirigeants</span>
+    <span class="data-note">Borders and names: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></span>
+    <span class="sidebar-version">Politika · Leadership atlas</span>
   </footer>
 </aside>

@@ -21,8 +21,8 @@ public sealed class CountriesController(WikidataLeadersService wikidataLeadersSe
         {
             return BadRequest(new ProblemDetails
             {
-                Title = "Code pays invalide",
-                Detail = "Le code pays doit être un code ISO alpha-3 de trois lettres."
+                Title = "Invalid country code",
+                Detail = "The country code must be a three-letter ISO alpha-3 code."
             });
         }
 
@@ -34,16 +34,16 @@ public sealed class CountriesController(WikidataLeadersService wikidataLeadersSe
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails
             {
-                Title = "Données temporairement indisponibles",
-                Detail = "Wikidata ne répond pas pour le moment. Réessayez dans quelques instants."
+                Title = "Data temporarily unavailable",
+                Detail = "Wikidata is not responding right now. Please try again shortly."
             });
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails
             {
-                Title = "La recherche a expiré",
-                Detail = "Wikidata a mis trop de temps à répondre. Réessayez dans quelques instants."
+                Title = "The request timed out",
+                Detail = "Wikidata took too long to respond. Please try again shortly."
             });
         }
     }

@@ -13,9 +13,9 @@
   />
 
   <section class="map-stage" aria-label="Carte interactive des pays du monde">
-    <div #mapCanvas class="map-canvas" role="application" aria-label="Carte du monde. Cliquez sur un pays pour afficher sa capitale et ses dirigeants."></div>
+    <div #mapCanvas class="map-canvas" role="application" aria-label="World map. Select a country to view its capital and leaders."></div>
     @if (sidebarCollapsed()) {
-      <button class="map-sidebar-toggle" type="button" aria-label="Afficher le panneau latéral" title="Afficher le panneau" (click)="toggleSidebar()">
+      <button class="map-sidebar-toggle" type="button" aria-label="Show sidebar" title="Show sidebar" (click)="toggleSidebar()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" /></svg>
       </button>
     }

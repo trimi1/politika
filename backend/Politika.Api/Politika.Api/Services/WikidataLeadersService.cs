@@ -17,6 +17,8 @@ public sealed class WikidataLeadersService(HttpClient httpClient, IMemoryCache c
             return cached;
         }
 
+        // Natural Earth uses KOS, while Wikidata stores the same ISO-like code as XKX.
+        var wikidataCountryCode = countryCode == "KOS" ? "XKX" : countryCode;
         var query = """
             SELECT DISTINCT ?role ?person ?personLabel ?partyLabel WHERE {
               ?country wdt:P298 "__COUNTRY_CODE__".
@@ -28,11 +30,11 @@ public sealed class WikidataLeadersService(HttpClient httpClient, IMemoryCache c
                 BIND("headOfGovernment" AS ?role)
               }
               OPTIONAL { ?person wdt:P102 ?party. }
-              SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
+              SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fr". }
             }
             ORDER BY ?role ?personLabel ?partyLabel
             LIMIT 100
-            """.Replace("__COUNTRY_CODE__", countryCode, StringComparison.Ordinal);
+            """.Replace("__COUNTRY_CODE__", wikidataCountryCode, StringComparison.Ordinal);
 
         var requestUri = $"{Endpoint}?query={Uri.EscapeDataString(query)}&timeout=20s";
         using var response = await httpClient.GetAsync(requestUri, cancellationToken);
