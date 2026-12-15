@@ -2,15 +2,24 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-export interface PoliticalLeader {
+export interface WikidataItem {
+  id: string;
   name: string;
-  politicalParties: string[];
+}
+
+export interface PoliticalLeader {
+  id: string;
+  name: string;
+  position: WikidataItem | null;
+  politicalParties: WikidataItem[];
 }
 
 export interface CountryLeadersResponse {
   countryCode: string;
   headsOfState: PoliticalLeader[];
   headsOfGovernment: PoliticalLeader[];
+  legislatures: WikidataItem[];
+  executiveBodies: WikidataItem[];
   source: string;
 }
 

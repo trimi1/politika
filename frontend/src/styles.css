@@ -72,6 +72,13 @@ body {
   color: #233235;
   font-size: 13px;
   font-weight: 650;
+  text-decoration: none;
+}
+
+.politika-leader-position {
+  color: #687572;
+  font-size: 11px;
+  text-underline-offset: 2px;
 }
 
 .politika-leader-party,
@@ -466,10 +473,21 @@ h1 {
   gap: 4px;
 }
 
-.sidebar-leader-group strong {
+.sidebar-leader-group strong,
+.sidebar-leader-group .profile-link {
   color: #344340;
   font-size: 12px;
   font-weight: 650;
+}
+
+.sidebar-leader-group .profile-link {
+  text-decoration: none;
+}
+
+.sidebar-leader-group .profile-link:hover,
+.sidebar-leader-group .party-line:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .party-line,

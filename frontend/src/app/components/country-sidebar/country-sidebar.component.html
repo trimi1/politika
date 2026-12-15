@@ -92,11 +92,32 @@
           } @else if (selectedLeaders; as profile) {
             <div class="sidebar-leaders">
               <div class="sidebar-leader-group">
+                <span class="detail-label">Legislature</span>
+                @if (profile.legislatures.length > 0) {
+                  @for (institution of profile.legislatures; track institution.id) {
+                    <a class="profile-link" [href]="'https://www.wikidata.org/wiki/' + institution.id" target="_blank" rel="noopener">{{ institution.name }}</a>
+                  }
+                } @else { <span class="unavailable">Information unavailable</span> }
+              </div>
+              <div class="sidebar-leader-group">
+                <span class="detail-label">Executive</span>
+                @if (profile.executiveBodies.length > 0) {
+                  @for (institution of profile.executiveBodies; track institution.id) {
+                    <a class="profile-link" [href]="'https://www.wikidata.org/wiki/' + institution.id" target="_blank" rel="noopener">{{ institution.name }}</a>
+                  }
+                } @else { <span class="unavailable">Information unavailable</span> }
+              </div>
+              <div class="sidebar-leader-group">
                 <span class="detail-label">Head of state</span>
                 @if (profile.headsOfState.length > 0) {
                   @for (leader of profile.headsOfState; track leader.name) {
-                    <strong>{{ leader.name }}</strong>
-                    @if (leader.politicalParties.length > 0) { <span class="party-line">{{ leader.politicalParties.join(' · ') }}</span> }
+                    <a class="profile-link" [href]="'https://www.wikidata.org/wiki/' + leader.id" target="_blank" rel="noopener">{{ leader.name }}</a>
+                    @if (leader.position; as position) {
+                      <a class="party-line" [href]="'https://www.wikidata.org/wiki/' + position.id" target="_blank" rel="noopener">{{ position.name }}</a>
+                    }
+                    @for (party of leader.politicalParties; track party.id) {
+                      <a class="party-line" [href]="'https://www.wikidata.org/wiki/' + party.id" target="_blank" rel="noopener">{{ party.name }}</a>
+                    }
                   }
                 } @else { <span class="unavailable">Information unavailable</span> }
               </div>
@@ -104,8 +125,13 @@
                 <span class="detail-label">Head of government</span>
                 @if (profile.headsOfGovernment.length > 0) {
                   @for (leader of profile.headsOfGovernment; track leader.name) {
-                    <strong>{{ leader.name }}</strong>
-                    @if (leader.politicalParties.length > 0) { <span class="party-line">{{ leader.politicalParties.join(' · ') }}</span> }
+                    <a class="profile-link" [href]="'https://www.wikidata.org/wiki/' + leader.id" target="_blank" rel="noopener">{{ leader.name }}</a>
+                    @if (leader.position; as position) {
+                      <a class="party-line" [href]="'https://www.wikidata.org/wiki/' + position.id" target="_blank" rel="noopener">{{ position.name }}</a>
+                    }
+                    @for (party of leader.politicalParties; track party.id) {
+                      <a class="party-line" [href]="'https://www.wikidata.org/wiki/' + party.id" target="_blank" rel="noopener">{{ party.name }}</a>
+                    }
                   }
                 } @else { <span class="unavailable">Information unavailable</span> }
               </div>

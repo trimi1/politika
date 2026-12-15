@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { CountrySidebarComponent } from './components/country-sidebar/country-sidebar.component';
 import type { CountryCollection, CountryFeature, CountrySearchOption } from './models/country';
 import { CountryLeadersService } from './services/country-leaders.service';
-import type { CountryLeadersResponse, PoliticalLeader } from './services/country-leaders.service';
+import type { CountryLeadersResponse, PoliticalLeader, WikidataItem } from './services/country-leaders.service';
 
 @Component({
   selector: 'app-root',
@@ -220,7 +220,7 @@ export class App implements AfterViewInit, OnDestroy {
 
     const capitalLabel = document.createElement('span');
     capitalLabel.className = 'politika-popup-label';
-    capitalLabel.textContent = 'CAPITALE';
+    capitalLabel.textContent = 'CAPITAL';
 
     const capitalValue = document.createElement('strong');
     capitalValue.className = 'politika-popup-capital';
@@ -284,6 +284,8 @@ export class App implements AfterViewInit, OnDestroy {
 
   private renderLeaders(container: HTMLDivElement, response: CountryLeadersResponse): void {
     container.replaceChildren();
+    this.appendWikidataItemGroup(container, 'LEGISLATURE', response.legislatures);
+    this.appendWikidataItemGroup(container, 'EXECUTIVE', response.executiveBodies);
     this.appendLeaderGroup(container, 'HEAD OF STATE', response.headsOfState);
     this.appendLeaderGroup(container, 'HEAD OF GOVERNMENT', response.headsOfGovernment);
 
@@ -316,21 +318,62 @@ export class App implements AfterViewInit, OnDestroy {
       group.append(unavailable);
     } else {
       for (const leader of leaders) {
-        const name = document.createElement('strong');
-        name.className = 'politika-leader-name';
-        name.textContent = leader.name;
-        group.append(name);
-
-        const party = document.createElement('span');
-        party.className = 'politika-leader-party';
-        party.textContent = leader.politicalParties.length
-          ? `Party affiliation(s): ${leader.politicalParties.join(' · ')}`
-          : 'Party not reported';
-        group.append(party);
+        this.appendWikidataLink(group, leader, 'politika-leader-name');
+        if (leader.position) this.appendWikidataLink(group, leader.position, 'politika-leader-position');
+        if (leader.politicalParties.length > 0) {
+          const parties = document.createElement('div');
+          parties.className = 'politika-leader-party';
+          parties.append('Party: ');
+          leader.politicalParties.forEach((party, index) => {
+            if (index > 0) parties.append(' · ');
+            this.appendWikidataLink(parties, party, 'politika-data-source');
+          });
+          group.append(parties);
+        } else {
+          const party = document.createElement('span');
+          party.className = 'politika-leader-party';
+          party.textContent = 'Party not reported';
+          group.append(party);
+        }
       }
     }
 
     container.append(group);
+  }
+
+  private appendWikidataItemGroup(
+    container: HTMLDivElement,
+    title: string,
+    items: WikidataItem[],
+  ): void {
+    const group = document.createElement('section');
+    group.className = 'politika-leader-group';
+
+    const heading = document.createElement('span');
+    heading.className = 'politika-popup-label';
+    heading.textContent = title;
+    group.append(heading);
+
+    if (items.length === 0) {
+      const unavailable = document.createElement('span');
+      unavailable.className = 'politika-leader-unavailable';
+      unavailable.textContent = 'Information unavailable';
+      group.append(unavailable);
+    } else {
+      items.forEach((item) => this.appendWikidataLink(group, item, 'politika-leader-name'));
+    }
+
+    container.append(group);
+  }
+
+  private appendWikidataLink(container: HTMLElement, item: WikidataItem, className: string): void {
+    const link = document.createElement('a');
+    link.className = className;
+    link.href = `https://www.wikidata.org/wiki/${encodeURIComponent(item.id)}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = item.name;
+    container.append(link);
   }
 
   private getCountryBounds(feature: CountryFeature): [[number, number], [number, number]] {
