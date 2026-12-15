@@ -9,24 +9,18 @@ public sealed class WikidataLeadersService(HttpClient httpClient, IMemoryCache c
     private const string Endpoint = "https://query-next.wikidata.org/sparql";
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
 
-    public async Task<CountryLeadersResponse> GetLeadersAsync(string countryCode, CancellationToken cancellationToken)
+    public async Task<CountryLeadersResponse> GetLeadersAsync(string wikidataId, CancellationToken cancellationToken)
     {
-        // Version the key so earlier empty KOS/XKX lookups cannot mask the corrected Kosovo query.
-        var cacheKey = $"wikidata-leaders-v3-{countryCode}";
+        var cacheKey = $"wikidata-leaders-v4-{wikidataId}";
         if (cache.TryGetValue(cacheKey, out CountryLeadersResponse? cached) && cached is not null)
         {
             return cached;
         }
 
-        // Natural Earth labels Kosovo KOS; the Wikidata item Q1246 does not expose XKX as its truthy P298.
-        var countrySelector = countryCode == "KOS"
-            ? "BIND(wd:Q1246 AS ?country)."
-            : $"?country wdt:P298 \"{countryCode}\".";
-
         var query = """
             SELECT DISTINCT ?role ?person ?personLabel ?position ?positionLabel
                             ?party ?partyLabel ?institution ?institutionLabel WHERE {
-              __COUNTRY_SELECTOR__
+              BIND(wd:__COUNTRY_ID__ AS ?country).
               {
                 ?country wdt:P35 ?person.
                 BIND("headOfState" AS ?role)
@@ -48,7 +42,7 @@ public sealed class WikidataLeadersService(HttpClient httpClient, IMemoryCache c
             }
             ORDER BY ?role ?personLabel ?institutionLabel ?partyLabel
             LIMIT 200
-            """.Replace("__COUNTRY_SELECTOR__", countrySelector, StringComparison.Ordinal);
+            """.Replace("__COUNTRY_ID__", wikidataId, StringComparison.Ordinal);
 
         var requestUri = $"{Endpoint}?query={Uri.EscapeDataString(query)}&format=json&timeout=20s";
         using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
@@ -117,7 +111,7 @@ public sealed class WikidataLeadersService(HttpClient httpClient, IMemoryCache c
         }
 
         var result = new CountryLeadersResponse(
-            countryCode,
+            wikidataId,
             ToResponse(stateLeaders),
             ToResponse(governmentLeaders),
             legislatures.Values.ToArray(),

@@ -45,10 +45,13 @@ export class App implements AfterViewInit, OnDestroy {
       this.countries = countries.features
         .filter((feature) => {
           const code = feature.properties.ADM0_A3;
-          return !!code && /^[A-Z]{3}$/.test(code) && Number.isFinite(feature.properties.LABEL_X) && Number.isFinite(feature.properties.LABEL_Y);
+          const wikidataId = feature.properties.WIKIDATAID;
+          return !!code && /^[A-Z]{3}$/.test(code) && !!wikidataId && /^Q\d+$/.test(wikidataId) &&
+            Number.isFinite(feature.properties.LABEL_X) && Number.isFinite(feature.properties.LABEL_Y);
         })
         .map((feature) => ({
           code: feature.properties.ADM0_A3!,
+          wikidataId: feature.properties.WIKIDATAID!,
           name: feature.properties.NAME || feature.properties.NAME_FR || feature.properties.ADM0_A3!,
           feature,
         }));
@@ -205,6 +208,7 @@ export class App implements AfterViewInit, OnDestroy {
 
     const countryName = properties.NAME || properties.NAME_FR || 'Selected country';
     const countryCode = properties.ADM0_A3;
+    const wikidataId = properties.WIKIDATAID;
     const capital = countryCode ? this.capitals[countryCode] : undefined;
     this.selectedCountry.set(countryName);
     this.selectedCapital.set(capital ?? null);
@@ -245,9 +249,9 @@ export class App implements AfterViewInit, OnDestroy {
       .addTo(map);
 
     const requestVersion = ++this.leadersRequestVersion;
-    if (countryCode && /^[A-Z]{3}$/.test(countryCode)) {
+    if (wikidataId && /^Q\d+$/.test(wikidataId)) {
       this.leadersLoading.set(true);
-      void this.loadLeaders(countryCode, leadersContent, requestVersion);
+      void this.loadLeaders(wikidataId, leadersContent, requestVersion);
     } else {
       this.leadersLoading.set(false);
       this.leadersError.set('Leadership data is not available for this territory.');
@@ -255,12 +259,12 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
   private async loadLeaders(
-    countryCode: string,
+    wikidataId: string,
     container: HTMLDivElement,
     requestVersion: number,
   ): Promise<void> {
     try {
-      const response = await firstValueFrom(this.countryLeadersService.getLeaders(countryCode));
+      const response = await firstValueFrom(this.countryLeadersService.getLeaders(wikidataId));
       if (requestVersion !== this.leadersRequestVersion) return;
       this.selectedLeaders.set(response);
       this.renderLeaders(container, response);

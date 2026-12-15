@@ -8,27 +8,27 @@ namespace Politika.Api.Controllers;
 [Route("api/countries")]
 public sealed class CountriesController(WikidataLeadersService wikidataLeadersService) : ControllerBase
 {
-    [HttpGet("{countryCode}/leaders")]
+    [HttpGet("{wikidataId}/leaders")]
     [ProducesResponseType<CountryLeadersResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<CountryLeadersResponse>> GetLeaders(
-        string countryCode,
+        string wikidataId,
         CancellationToken cancellationToken)
     {
-        countryCode = countryCode.ToUpperInvariant();
-        if (countryCode.Length != 3 || countryCode.Any(character => character is < 'A' or > 'Z'))
+        wikidataId = wikidataId.ToUpperInvariant();
+        if (wikidataId.Length < 2 || wikidataId[0] != 'Q' || !wikidataId[1..].All(char.IsAsciiDigit))
         {
             return BadRequest(new ProblemDetails
             {
-                Title = "Invalid country code",
-                Detail = "The country code must be a three-letter ISO alpha-3 code."
+                Title = "Invalid Wikidata ID",
+                Detail = "The country identifier must be a Wikidata item ID such as Q142."
             });
         }
 
         try
         {
-            return Ok(await wikidataLeadersService.GetLeadersAsync(countryCode, cancellationToken));
+            return Ok(await wikidataLeadersService.GetLeadersAsync(wikidataId, cancellationToken));
         }
         catch (HttpRequestException)
         {

@@ -9,7 +9,7 @@ public sealed record PoliticalLeader(
     IReadOnlyList<WikidataItem> PoliticalParties);
 
 public sealed record CountryLeadersResponse(
-    string CountryCode,
+    string CountryId,
     IReadOnlyList<PoliticalLeader> HeadsOfState,
     IReadOnlyList<PoliticalLeader> HeadsOfGovernment,
     IReadOnlyList<WikidataItem> Legislatures,

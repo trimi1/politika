@@ -15,7 +15,7 @@ export interface PoliticalLeader {
 }
 
 export interface CountryLeadersResponse {
-  countryCode: string;
+  countryId: string;
   headsOfState: PoliticalLeader[];
   headsOfGovernment: PoliticalLeader[];
   legislatures: WikidataItem[];
@@ -28,9 +28,9 @@ export class CountryLeadersService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://localhost:7246/api/countries';
 
-  getLeaders(countryCode: string): Observable<CountryLeadersResponse> {
+  getLeaders(wikidataId: string): Observable<CountryLeadersResponse> {
     return this.http.get<CountryLeadersResponse>(
-      `${this.apiUrl}/${encodeURIComponent(countryCode)}/leaders`,
+      `${this.apiUrl}/${encodeURIComponent(wikidataId)}/leaders`,
     );
   }
 }
