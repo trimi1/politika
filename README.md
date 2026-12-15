@@ -1,6 +1,28 @@
 # Politika
 
-Politika is an interactive world map for exploring who leads each country. 
-Select or search a country to view available information about its head of state, head of government, government members, and governing party or coalition.
+Interactive world map for exploring each country's current leadership and political institutions.
 
-The project is in an advanced stage of development.
+Click a country on the map or search by name to view its capital, legislature, executive body, head of state, head of government, and political party affiliations (sourced from Wikidata and Natural Earth).
+
+> **Status:** Working MVP under active development.
+
+## Stack
+
+- **Frontend:** Angular, TypeScript, MapLibre GL JS
+- **Backend:** ASP.NET Core Web API (.NET 10), `IMemoryCache`, OpenAPI
+- **Data:** Wikidata SPARQL API, Natural Earth GeoJSON
+
+## Run locally
+
+**Backend** (`https://localhost:7246`):
+```bash
+cd backend/Politika.Api/Politika.Api
+dotnet run --launch-profile https
+```
+
+**Frontend** (`http://localhost:4200`):
+```bash
+cd frontend
+npm install
+npm start
+```
