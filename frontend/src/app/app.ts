@@ -39,7 +39,9 @@ export class App implements AfterViewInit, OnDestroy {
       this.loadCountryData(),
       this.loadCapitals(),
     ]);
-    maplibre.setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
+    maplibre.setWorkerUrl(
+      new URL('maplibre-gl-worker.mjs?v=2', document.baseURI).href,
+    );
 
     if (countries) {
       this.countries = countries.features

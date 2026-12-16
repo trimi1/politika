@@ -2,6 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+declare global {
+  interface Window {
+    politikaConfig?: {
+      apiUrl?: string;
+    };
+  }
+}
+
 export interface WikidataItem {
   id: string;
   name: string;
@@ -26,7 +34,8 @@ export interface CountryLeadersResponse {
 @Injectable({ providedIn: 'root' })
 export class CountryLeadersService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:7246/api/countries';
+  private readonly apiUrl =
+    window.politikaConfig?.apiUrl ?? 'https://localhost:7246/api/countries';
 
   getLeaders(wikidataId: string): Observable<CountryLeadersResponse> {
     return this.http.get<CountryLeadersResponse>(
